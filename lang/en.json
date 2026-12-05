@@ -512,6 +512,14 @@
       "Entry": "Save Debug File (Sephral’s Modules)",
       "Saved": "Debug file {file} saved. It contains chat text and whispers, check it before you share it."
     },
+    "Tips": {
+      "surprise": "“Surprise me” rolls a whole new look for your dice. Don't like it? Click again.",
+      "byClass": "Your dice can follow the class of your character. Tick the box under “Classes”.",
+      "actorLook": "Every character can have their own dice. Pick one under “Dice for” or use “Dice of this character” in the sheet menu.",
+      "testThrow": "“Throw test dice” rolls your dice on your own screen right away. Nobody else sees it.",
+      "size": "The “Size” slider makes the dice bigger or smaller on this device.",
+      "covered": "Hidden rolls show as dice with question marks. The settings say who gets to see them."
+    },
     "Actor": {
       "entry": "Dice of this character"
     },
@@ -533,6 +541,7 @@
       "moments": "Triumph and fumble on the table",
       "rule": "Big moments: GM settings",
       "menus": "Menu entry and keys",
+      "tips": "Tips: Did you know?",
       "groupMoments": "Big moments",
       "groupMore": "Menus and keys"
     }

@@ -512,6 +512,14 @@
       "Entry": "Debug-Datei speichern (Sephral’s Module)",
       "Saved": "Debug-Datei {file} gespeichert. Sie enthält Chattext und Flüsternachrichten, prüfe sie vor dem Teilen."
     },
+    "Tips": {
+      "surprise": "Mit „Überrasch mich“ würfelt der Zufall dir einen ganzen Look zusammen. Gefällt er dir nicht, klickst du nochmal.",
+      "byClass": "Deine Würfel können der Klasse deines Charakters folgen. Setze dafür das Häkchen unter „Klassen“.",
+      "actorLook": "Jeder Charakter kann eigene Würfel haben. Wähle oben „Würfel für“ oder nimm „Würfel dieses Charakters“ im Menü des Bogens.",
+      "testThrow": "„Probewürfel werfen“ lässt deine Würfel gleich auf deinem Bildschirm rollen. Die anderen sehen davon nichts.",
+      "size": "Mit dem Regler „Größe“ machst du die Würfel auf diesem Gerät größer oder kleiner.",
+      "covered": "Verdeckte Würfe zeigt das Modul als Würfel mit Fragezeichen. In den Einstellungen wählst du, wer sie sieht."
+    },
     "Actor": {
       "entry": "Würfel dieses Charakters"
     },
@@ -533,6 +541,7 @@
       "moments": "Triumph und Patzer auf dem Tisch",
       "rule": "Große Momente: Einstellungen für die SL",
       "menus": "Menüeintrag und Tasten",
+      "tips": "Tipps: Wusstest du?",
       "groupMoments": "Große Momente",
       "groupMore": "Menüs und Tasten"
     }

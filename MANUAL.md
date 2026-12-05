@@ -140,6 +140,11 @@ Settings of each device:
 | Light and particles on this device | Off shows no glow, trails, auras, landings, ways of throwing or big moments on this device (on) |
 | Sounds of the dice | The dice click on the table in the sound of their material, some ways of throwing have their own sounds, at Foundry's interface volume (off) |
 | Button in the token controls | The dice button for *My dice* in the token controls on the left, hidden while Dice So Nice is active (on) |
+| Show tips (Did you know?) | The line “Did you know?” at the top of *My dice*, see *Tips* (on) |
+
+## Tips
+
+The top of *My dice* shows one short tip about a feature you have not used yet in this world (*Surprise me*, dice that follow the class, own dice per character, the test throw, the size slider and, for the GM, hidden rolls). *Show me* points at the control, the arrow shows the next tip, the cross hides this tip for good, and *No tips* switches the line off. The client setting *Show tips* brings it back. Which tips you have used or hidden is kept in this browser only, nothing is sent. The sample window *Tips* lists all of them.
 
 ## Keys
 

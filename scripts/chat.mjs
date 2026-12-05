@@ -20,6 +20,7 @@ import {frameRate, tooSlow} from "./fps.mjs";
 import {diceToThrow, messageRolls} from "./rolls.mjs";
 import {judgeFor} from "./systems.mjs";
 import {throwDice} from "./tray.mjs";
+import {tipUsed} from "./tips.mjs";
 import {countFeature} from "./usage.mjs";
 
 /** Milliseconds between the message arriving and the dice leaving the hand (time to build them). */
@@ -306,7 +307,10 @@ function play(message, rolls, {seed, wait, added = false}) {
     const done = document.hidden ? null : throwDice(dice, options);
     record(message.id, {...info, shown: !!done, ...(document.hidden ? {reason: "hiddenTab"} : {})});
     trace.add(done ? "throw" : "late", info);
-    if ( done ) countFeature(MODULE_ID, decision.covered ? "covered" : (added ? "added" : "thrown"));
+    if ( done ) {
+      countFeature(MODULE_ID, decision.covered ? "covered" : (added ? "added" : "thrown"));
+      if ( decision.covered ) tipUsed(MODULE_ID, "covered");
+    }
     if ( done && (queued > 0) ) countFeature(MODULE_ID, "queued");
   };
   // A queued throw is built when it starts, so its dice do not wait on the table

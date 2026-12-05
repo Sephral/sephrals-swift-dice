@@ -14,6 +14,7 @@ import {CUSTOM_DICE, judgeFor} from "./systems.mjs";
 import {throwDice} from "./tray.mjs";
 import {creatureActor, creatureKinds, momentDice, ruleFaces, ruleSystems, sampleActors} from "./sample-data.mjs";
 import {markSample, openSampleHtml, sampleId} from "./samples.mjs";
+import {tipListHtml} from "./tips.mjs";
 
 /* -------------------------------------------- */
 /*  My dice                                     */
@@ -265,6 +266,11 @@ async function openMenus() {
   return openSampleHtml({moduleId: MODULE_ID, id: "menus", title: t("SSD.Sample.menus"), body, width: 420});
 }
 
+/** The tips "Did you know?" of the window My dice, all in a list. */
+async function openTips() {
+  return openSampleHtml({moduleId: MODULE_ID, id: "tips", title: t("SSD.Sample.tips"), body: () => element(tipListHtml(MODULE_ID)), width: 520});
+}
+
 /**
  * The sample windows of the module (api.samples).
  * @returns {{id: string, label: string, group: string, open: () => Promise<object>}[]}
@@ -282,6 +288,7 @@ export function sampleWindows() {
     entry("creatures", t("SSD.Sample.creatures"), dice, openCreatures),
     entry("moments", t("SSD.Sample.moments"), t("SSD.Sample.groupMoments"), openMoments),
     entry("rule", t("SSD.Sample.rule"), t("SSD.Sample.groupMoments"), openRule),
-    entry("menus", t("SSD.Sample.menus"), t("SSD.Sample.groupMore"), openMenus)
+    entry("menus", t("SSD.Sample.menus"), t("SSD.Sample.groupMore"), openMenus),
+    entry("tips", t("SSD.Sample.tips"), t("SSD.Sample.groupMore"), openTips)
   ];
 }

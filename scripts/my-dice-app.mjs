@@ -18,6 +18,7 @@ import {seededRandom} from "./motion.mjs";
 import {buildAura, buildCore, buildDie, buildInner} from "./render.mjs";
 import {diceToThrow} from "./rolls.mjs";
 import {throwDice} from "./tray.mjs";
+import {renderTip, tipUsed} from "./tips.mjs";
 import {countFeature} from "./usage.mjs";
 
 const {ApplicationV2, HandlebarsApplicationMixin} = foundry.applications.api;
@@ -243,6 +244,7 @@ export class MyDiceApp extends HandlebarsApplicationMixin(ApplicationV2) {
   /** @override */
   async _onRender(context, options) {
     await super._onRender(context, options);
+    renderTip(this.element.querySelector(".window-content"), MODULE_ID, {app: this});
     this.#drawPreview();
     const form = this.element.querySelector("form");
     // The parts share the width of their longest name
@@ -370,14 +372,20 @@ export class MyDiceApp extends HandlebarsApplicationMixin(ApplicationV2) {
       return this.render();
     }
     if ( forActor ) {
-      if ( !actorChoice(forActor) ) countFeature(MODULE_ID, "actorLook");
+      if ( !actorChoice(forActor) ) {
+        countFeature(MODULE_ID, "actorLook");
+        tipUsed(MODULE_ID, "actorLook");
+      }
       this.#drawPreview({...choice, byClass: false});
       await forActor.update({[`flags.${MODULE_ID}.${LOOK_FLAG}`]: {...choice, byClass: false}});
       return;
     }
     const before = game.user.getFlag(MODULE_ID, LOOK_FLAG) ?? {};
     if ( (choice.mode === "own") && (before.mode !== "own") ) countFeature(MODULE_ID, "ownColor");
-    if ( choice.byClass && !before.byClass ) countFeature(MODULE_ID, "byClass");
+    if ( choice.byClass && !before.byClass ) {
+      countFeature(MODULE_ID, "byClass");
+      tipUsed(MODULE_ID, "byClass");
+    }
     this.#drawPreview(choice);
     await game.user.update({[`flags.${MODULE_ID}.${LOOK_FLAG}`]: choice});
   }
@@ -458,7 +466,10 @@ export class MyDiceApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onRandomize() {
     const allowOwn = setting("colors") === "choice";
     await this.#save(randomLook(Math.random, {allowOwn, current: this.#read()}));
-    if ( !this.isSample ) countFeature(MODULE_ID, "surprise");
+    if ( !this.isSample ) {
+      countFeature(MODULE_ID, "surprise");
+      tipUsed(MODULE_ID, "surprise");
+    }
   }
 
   /**
@@ -551,7 +562,10 @@ export async function testThrow(formula = TEST_FORMULA, {actor = null, look: giv
     style: look.throw,
     sounds: setting("sounds")
   });
-  if ( !sample ) countFeature(MODULE_ID, "testThrow");
+  if ( !sample ) {
+    countFeature(MODULE_ID, "testThrow");
+    tipUsed(MODULE_ID, "testThrow");
+  }
   return roll;
 }
 
@@ -589,6 +603,7 @@ export function onSizeChanged(value) {
   if ( !sizeCounted ) {
     sizeCounted = true;
     countFeature(MODULE_ID, "sizeChanged");
+    tipUsed(MODULE_ID, "sizeChanged");
   }
 }
 

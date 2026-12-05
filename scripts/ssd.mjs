@@ -1,4 +1,4 @@
-import {MODULE_ID, TESTED_VERSIONS, diceSoNiceActive, setting, t} from "./config.mjs";
+import {MODULE_ID, TESTED_VERSIONS, diceSoNiceActive, openSettings, setting, t} from "./config.mjs";
 import {registerActorLook} from "./actor-look.mjs";
 import {chatState, describeMessage, isActive, registerChat, resetQueue, rollsOf, waitForReveal} from "./chat.mjs";
 import {readyLook} from "./colors.mjs";
@@ -18,10 +18,20 @@ function clearTable() {
   clearDice();
   resetQueue();
 }
+import {registerTips} from "./tips.mjs";
 import {registerUsage} from "./usage.mjs";
 
 Hooks.once("init", () => {
   registerHubModule({moduleId: MODULE_ID, tested: TESTED_VERSIONS});
+  // "Did you know?" tips in the window My dice, for features that are easy to miss
+  registerTips(MODULE_ID, [
+    {key: "surprise", text: "SSD.Tips.surprise", highlight: ".ssd-random"},
+    {key: "byClass", text: "SSD.Tips.byClass", highlight: ".ssd-row:has(input[name='byClass'])"},
+    {key: "actorLook", text: "SSD.Tips.actorLook", highlight: ".ssd-target", available: () => !!game.actors?.some(actor => actor.isOwner)},
+    {key: "testThrow", text: "SSD.Tips.testThrow", highlight: ".ssd-test"},
+    {key: "sizeChanged", text: "SSD.Tips.size", highlight: "input[name='size']"},
+    {key: "covered", text: "SSD.Tips.covered", player: false, show: () => openSettings()}
+  ]);
   registerSettings({
     language: value => changeLanguage(value, refreshMyDice),
     clear: () => clearTable(),
