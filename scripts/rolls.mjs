@@ -17,6 +17,8 @@ export function denomination(term) {
   if ( cls ) return String(cls).toLowerCase();
   if ( term.class === "FateDie" ) return "f";
   if ( term.class === "Coin" ) return "c";
+  // The d20 of a system whose own die class names its denomination "z" (saved roll data has no constructor)
+  if ( term.class === "DSADie" ) return "z";
   if ( (term.class === "Die") || (Array.isArray(term.results) && (typeof term.faces === "number")) ) return "d";
   return null;
 }

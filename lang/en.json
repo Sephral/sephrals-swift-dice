@@ -467,6 +467,7 @@
       "duality": "hope and fear dice showing the same number, a critical success.",
       "under100": "roll under, 01 on the d100 is a triumph and 100 a fumble.",
       "under20": "roll under, a 1 on the d20 is a triumph and a 20 a fumble.",
+      "low20": "a 1 on a single attack or parry roll is a possible lucky hit and a 20 a possible fumble, both are confirmed by the system with a second throw. On a check of three d20 two or three 1s are a critical success and two or three 20s a fumble.",
       "d10": "a 10 on the d10 is a critical success, a 1 a critical failure.",
       "sixes": "two or more sixes are a critical.",
       "successes": "every six is a success and glows.",

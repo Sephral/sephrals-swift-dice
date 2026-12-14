@@ -246,6 +246,51 @@ function glitch(roll) {
   return ((dice.length >= 2) && (ones.length > dice.length / 2)) ? markAll(new Map(), ones, "min") : new Map();
 }
 
+/**
+ * A d20 where a low number is good, and the system's own die (denomination "z", faces 20) for a single attack or parry.
+ * The newer system builds write what happened into the roll (roll.data.event): "critical" is the confirmed result, a
+ * lucky hit when the roll succeeded and a fumble when it did not (creature attacks have no confirmation, any natural 1
+ * or 20 counts). Then only that glows, a 1 that the confirming throw did not bear out stays quiet. Older builds have no
+ * event: a first die of 1 is a possible triumph, a 20 a possible fumble, and a check of three d20 (talent, spell) is a
+ * critical success with two or three 1s and a fumble with two or three 20s. The confirming throw of "cc" is a second,
+ * inactive result, so it never glows.
+ * @param {object} roll
+ * @returns {Map}
+ */
+function lowIsGood(roll) {
+  const dice = countedResults(roll).filter(e => e.faces === 20);
+  const own = dice.filter(e => e.kind === "z");
+  const plain = dice.filter(e => e.kind === "d");
+  const event = roll?.data?.event;
+  const known = event && (typeof event === "object") && (typeof event.critical === "boolean");
+  if ( known ) {
+    if ( !event.critical ) return new Map();
+    const ones = [...own, ...plain].filter(e => e.value === 1);
+    const twenties = [...own, ...plain].filter(e => e.value === 20);
+    const marks = new Map();
+    // A skill check is critical with two or more equal dice, the other ones do not take part
+    if ( event.weapon?.type === "creature" ) {
+      markAll(marks, ones, "max");
+      markAll(marks, twenties, "min");
+    } else if ( event.success === true ) markAll(marks, ones, "max");
+    else if ( event.success === false ) markAll(marks, twenties, "min");
+    else {
+      markAll(marks, ones, "max");
+      markAll(marks, twenties, "min");
+    }
+    return marks;
+  }
+  if ( own.length ) {
+    const marks = markAll(new Map(), own.filter(e => e.value === 1), "max");
+    return markAll(marks, own.filter(e => e.value === 20), "min");
+  }
+  const ones = plain.filter(e => e.value === 1);
+  const twenties = plain.filter(e => e.value === 20);
+  if ( ones.length >= 2 ) return markAll(new Map(), ones, "max");
+  if ( twenties.length >= 2 ) return markAll(new Map(), twenties, "min");
+  return new Map();
+}
+
 /** No moments (narrative dice whose faces are symbols). */
 const nothing = () => new Map();
 
@@ -266,6 +311,7 @@ export const RULES = {
   duality: {judge: duality, custom: {die: "d12", triumph: "", fumble: ""}},
   under100: {judge: natural(100, {under: true}), custom: {die: "d100", triumph: "1", fumble: "100"}},
   under20: {judge: natural(20, {under: true}), custom: {die: "d20", triumph: "1", fumble: "20"}},
+  low20: {judge: lowIsGood, custom: {die: "d20", triumph: "1", fumble: "20"}},
   d10: {judge: natural(10), custom: {die: "d10", triumph: "10", fumble: "1"}},
   sixes: {judge: sixes, custom: {die: "d6", triumph: "", fumble: ""}},
   successes: {judge: successes, custom: {die: "d6", triumph: "6", fumble: ""}},
@@ -285,6 +331,7 @@ export const SYSTEM_RULES = {
   swade: "swade",
   crucible: "crucible",
   daggerheart: "duality",
+  "dsa-41": "low20",
   CoC7: "under100",
   deltagreen: "under100",
   wfrp4e: "under100",
@@ -370,7 +417,7 @@ export function customJudge({die = "d20", triumph = "", fumble = ""} = {}) {
   return roll => {
     const marks = new Map();
     for ( const e of countedResults(roll) ) {
-      if ( (e.kind !== "d") || (faces && (e.faces !== faces)) ) continue;
+      if ( !["d", "z"].includes(e.kind) || (faces && (e.faces !== faces)) ) continue;
       // Numbered faces only: coins and fate dice have no highest number
       if ( e.faces < 2 ) continue;
       const value = e.value;
@@ -403,4 +450,4 @@ export function judgeFor({mode = "system", systemId = "", custom = {}} = {}) {
   };
 }
 
-export const __test__ = {d20, dnd5e, pf2e, swade, crucible, duality, sixes, fate, boxcars, gurps, power, glitch, className};
+export const __test__ = {d20, dnd5e, pf2e, swade, crucible, duality, lowIsGood, sixes, fate, boxcars, gurps, power, glitch, className};

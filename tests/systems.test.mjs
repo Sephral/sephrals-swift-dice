@@ -118,3 +118,62 @@ test("a judge that throws keeps the dice", () => {
   const roll = {get isCriticalSuccess() { throw new Error("broken"); }, terms: [die(8, [8])]};
   assert.deepEqual(glows(judgeFor({systemId: "crucible"}), roll), [null]);
 });
+
+test("low is good (dsa-41): a 1 on the system's own die is a possible triumph, a 20 a possible fumble", () => {
+  const judge = judgeFor({systemId: "dsa-41"});
+  const own = (results, extra = {}) => die(20, results, {class: "DSADie", ...extra});
+  assert.equal(ruleKey("dsa-41"), "low20");
+  // The confirming throw is the second, inactive result: it is thrown as a faded die and never glows
+  const lucky = {terms: [own([{result: 1, active: true, exploded: true, success: true}, {result: 12, active: false}])]};
+  assert.deepEqual(glows(judge, lucky), ["max", null]);
+  const fumble = {terms: [own([{result: 20, active: true, exploded: true, failure: true}, {result: 3, active: false}])]};
+  assert.deepEqual(glows(judge, fumble), ["min", null]);
+  assert.deepEqual(glows(judge, {terms: [own([13])]}), [null]);
+  // Without the "cc" modifier (a quick check) the first die decides as well
+  assert.deepEqual(glows(judge, {terms: [own([1])]}), ["max"]);
+});
+
+test("low is good (dsa-41): three d20, two or more 1s or 20s", () => {
+  const judge = judgeFor({systemId: "dsa-41"});
+  const three = (a, b, c) => ({terms: [die(20, [a]), die(20, [b]), die(20, [c])]});
+  assert.deepEqual(glows(judge, three(1, 1, 9)), ["max", "max", null]);
+  assert.deepEqual(glows(judge, three(1, 1, 1)), ["max", "max", "max"]);
+  assert.deepEqual(glows(judge, three(20, 7, 20)), ["min", null, "min"]);
+  // A single 1 or 20 of the three is no critical, and a 1 with a 20 neither
+  assert.deepEqual(glows(judge, three(1, 12, 9)), [null, null, null]);
+  assert.deepEqual(glows(judge, three(20, 12, 9)), [null, null, null]);
+  assert.deepEqual(glows(judge, three(1, 20, 9)), [null, null, null]);
+  // The dice sit inside the function terms of the roll formula
+  const nested = {terms: [{class: "FunctionTerm", rolls: [{terms: [die(20, [1])]}, {terms: [die(20, [1])]}, {terms: [die(20, [8])]}]}]};
+  assert.deepEqual(glows(judge, nested), ["max", "max", null]);
+});
+
+test("the GM's own rule reads the system's own die too", () => {
+  const judge = customJudge({die: "d20", triumph: "1", fumble: "20"});
+  assert.deepEqual(glows(judge, {terms: [die(20, [1, 20], {class: "DSADie"})]}), ["max", "min"]);
+});
+
+test("low is good (dsa-41 with events): only the confirmed critical glows", () => {
+  const judge = judgeFor({systemId: "dsa-41"});
+  const own = (results) => die(20, results, {class: "DSADie"});
+  const first = (n, second) => own([{result: n, active: true, exploded: true}, {result: second, active: false}]);
+  const withEvent = (term, event) => ({data: {event}, terms: [term]});
+  // A 1 that the confirming throw did not bear out: no moment, the roll carries its event
+  assert.deepEqual(glows(judge, withEvent(first(1, 18), {kind: "attack", success: true, critical: false, luckyRoll: true})), [null, null]);
+  assert.deepEqual(glows(judge, withEvent(first(1, 3), {kind: "attack", success: true, critical: true})), ["max", null]);
+  assert.deepEqual(glows(judge, withEvent(first(20, 25 - 4), {kind: "attack", success: false, critical: true})), ["min", null]);
+  // An unconfirmed 20 is only a miss
+  assert.deepEqual(glows(judge, withEvent(first(20, 3), {kind: "parry", success: false, critical: false})), [null, null]);
+  // Creatures have no confirming throw, any natural 1 or 20 counts
+  const creature = {kind: "attack", success: true, critical: true, weapon: {type: "creature"}};
+  assert.deepEqual(glows(judge, withEvent(own([1]), creature)), ["max"]);
+  assert.deepEqual(glows(judge, withEvent(own([20]), {...creature, success: false})), ["min"]);
+  assert.deepEqual(glows(judge, withEvent(own([13]), creature)), [null]);
+  // A skill check: the event decides which of the three dice glow
+  const three = (a, b, c) => [die(20, [a]), die(20, [b]), die(20, [c])];
+  assert.deepEqual(glows(judge, {data: {event: {kind: "talent", success: true, critical: true}}, terms: three(1, 1, 9)}), ["max", "max", null]);
+  assert.deepEqual(glows(judge, {data: {event: {kind: "talent", success: false, critical: true}}, terms: three(20, 7, 20)}), ["min", null, "min"]);
+  assert.deepEqual(glows(judge, {data: {event: {kind: "talent", success: true, critical: false}}, terms: three(1, 12, 9)}), [null, null, null]);
+  // An event without a verdict (a damage roll) leaves the rule of older builds
+  assert.deepEqual(glows(judge, {data: {event: {kind: "damageRoll"}}, terms: [own([1])]}), ["max"]);
+});

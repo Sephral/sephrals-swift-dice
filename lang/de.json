@@ -467,6 +467,7 @@
       "duality": "Hoffnungs und Furchtwürfel mit derselben Zahl, ein kritischer Erfolg.",
       "under100": "Unterwürfeln, 01 auf dem W100 ist ein Triumph und 100 ein Patzer.",
       "under20": "Unterwürfeln, eine 1 auf dem W20 ist ein Triumph und eine 20 ein Patzer.",
+      "low20": "eine 1 bei einem einzelnen Attacke- oder Paradewurf ist ein möglicher Glückstreffer, eine 20 ein möglicher Patzer, beides bestätigt das System mit einem zweiten Wurf. Bei einer Probe mit drei W20 sind zwei oder drei Einsen ein kritischer Erfolg und zwei oder drei Zwanziger ein Patzer.",
       "d10": "eine 10 auf dem W10 ist ein kritischer Erfolg, eine 1 ein kritischer Fehlschlag.",
       "sixes": "zwei oder mehr Sechsen sind ein kritischer Erfolg.",
       "successes": "jede Sechs ist ein Erfolg und leuchtet.",

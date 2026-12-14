@@ -83,13 +83,22 @@ const SYSTEM_TITLES = {
 };
 
 /**
+ * The title of a game system that is not in SYSTEM_TITLES: the one installed in this world, else its id.
+ * @param {string} systemId
+ * @returns {string}
+ */
+function installedTitle(systemId) {
+  return globalThis.game?.systems?.get?.(systemId)?.title || systemId;
+}
+
+/**
  * The rules of the big moments with a game system that uses each (the first one), as the settings window names it.
  * @returns {{key: string, systemId: string, title: string}[]}
  */
 export function ruleSystems() {
   return Object.keys(RULES).map(key => {
     const systemId = (key === "d20") ? "" : (Object.entries(SYSTEM_RULES).find(([, rule]) => rule === key)?.[0] ?? "");
-    return {key, systemId, title: SYSTEM_TITLES[key] ?? ""};
+    return {key, systemId, title: SYSTEM_TITLES[key] ?? installedTitle(systemId)};
   });
 }
 
