@@ -1095,10 +1095,15 @@
   outline-offset: -1px;
 }
 
+/* the button stands next to the swatch in a slot every pick keeps, so nothing covers the color */
+.ssd-app .ssd-pick {
+  padding-right: 20px;
+}
+
 .ssd-app .ssd-auto {
   position: absolute;
-  top: -7px;
-  right: -7px;
+  top: calc(50% - 8px);
+  right: 0;
   width: 16px;
   height: 16px;
   min-height: 0;
