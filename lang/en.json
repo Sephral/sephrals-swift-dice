@@ -39,7 +39,7 @@
       },
       "sceneControl": {
         "name": "Button in the token controls",
-        "hint": "Shows the button for My dice in the token controls on the left."
+        "hint": "Shows the button for My dice in the token controls on the left. With several modules it is in the menu Sephral’s Module Tools there."
       },
       "reveal": {
         "name": "Results in the chat",

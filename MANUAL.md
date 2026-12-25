@@ -158,6 +158,14 @@ Swift Dice stays off while Dice So Nice is active, so nobody sees two sets of di
 
 *Run self test* in the module settings checks what Swift Dice needs: that Dice So Nice is off, that the browser draws 3D shapes with CSS, cuts out faces and plays Web Animations, Foundry's dice classes and chat message visibility, all dice shapes, a real test roll turned into dice, a test die built in the page, and the settings and texts. The result comes as a notification and a chat message only you see, with the Foundry version the module was verified with. After a Foundry update you get a one time notice to run it.
 
+## Module tools
+
+When Sephral's modules bring more than two tools, one button in the token controls on the left collects them: *Sephral’s Module Tools* (grid icon). A click opens a small window that lists every tool by name, sorted into categories. With many modules it has a tab for each category, a search and the tools used last. It only shows what this user may use.
+
+The star behind a name keeps a tool in the bar, right below the button, and another click takes it out again. Every user decides this for themselves. Until then a few tools are chosen. Switches that show a state, for example a running recording, always stay in the bar, and so do the buttons of all other modules.
+
+Arrow keys move through the list, Enter opens a tool and Escape closes the window. With one or two tools there is no such button, and the modules keep their own buttons in the bar.
+
 ## Debug file
 
 For bug reports, the GM saves one file about all of Sephral’s modules in this world: `Save debug file` in the module settings, or `Save Debug File (Sephral’s Modules)` in the context menu of a chat message. It holds the versions of Foundry, the system and the active modules, the settings of the modules and what they recorded, for Swift Dice the settings of the GM's device, the frame rate, the look of every user's dice, the dice on the table, and for recent roll messages which dice were thrown or why not. Macros call `game.modules.get("sephrals-swift-dice").api.saveDebugFile()`.

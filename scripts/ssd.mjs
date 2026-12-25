@@ -6,6 +6,7 @@ import {registerDebug} from "./debug.mjs";
 import {saveDebugFile} from "./debug-file.mjs";
 import {frameRate, watchFrameRate} from "./fps.mjs";
 import {registerHubModule} from "./hub.mjs";
+import {registerTools} from "./menu.mjs";
 import {sampleWindows} from "./sample-windows.mjs";
 import {applyModuleLanguage} from "./language.mjs";
 import {onSizeChanged, openMyDice, refreshMyDice, testThrow} from "./my-dice-app.mjs";
@@ -23,6 +24,7 @@ import {registerUsage} from "./usage.mjs";
 
 Hooks.once("init", () => {
   registerHubModule({moduleId: MODULE_ID, tested: TESTED_VERSIONS});
+  registerTools(MODULE_ID, {tools: [{control: TOOL, category: "table", order: 10}]});
   // "Did you know?" tips in the window My dice, for features that are easy to miss
   registerTips(MODULE_ID, [
     {key: "surprise", text: "SSD.Tips.surprise", highlight: ".ssd-random"},

@@ -39,7 +39,7 @@
       },
       "sceneControl": {
         "name": "Knopf in der Token-Leiste",
-        "hint": "Zeigt den Knopf für Meine Würfel in der Token-Leiste links."
+        "hint": "Zeigt den Knopf für Meine Würfel in der Token-Leiste links. Bei mehreren Modulen steht er dort im Menü „Sephral’s Modulwerkzeuge“."
       },
       "reveal": {
         "name": "Ergebnisse im Chat",
