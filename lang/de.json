@@ -426,6 +426,13 @@
       "forCharacterNone": "{name} hat noch kein eigenes Aussehen und würfelt mit deinen Würfeln. Sobald du hier etwas änderst, bekommt der Charakter eigene Würfel.",
       "resetActor": "Wieder meine Würfel nehmen"
     },
+    "Professions": {
+      "classesLabel": "Professionen",
+      "byClass": "Meine Würfel folgen der Profession des Charakters",
+      "byClassNone": "Kein Charakter ausgewählt oder zugewiesen. Würfe ohne Profession behalten deinen eigenen Look.",
+      "byClassUnknown": "{name}: keine passende Profession gefunden, dein eigener Look gilt.",
+      "tip": "Deine Würfel können der Profession deines Charakters folgen. Setze dafür das Häkchen unter „Professionen“."
+    },
     "Classes": {
       "barbarian": "Barbar",
       "bard": "Barde",

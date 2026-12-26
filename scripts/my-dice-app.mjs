@@ -10,7 +10,7 @@
 
 import {ICON, LOOK_FLAG, MODULE_ID, TEMPLATES, addSettingsGear, isShown, setting, t} from "./config.mjs";
 import {actorChoice, effectsHere, lookOf, tableJudge, throwDuration} from "./chat.mjs";
-import {themeOf} from "./classes.mjs";
+import {PROFESSION_SYSTEMS, themeOf} from "./classes.mjs";
 import {AURAS, CLASS_LOOKS, CORES, EFFECT_COLORS, FINISHES, FONTS, FUMBLES, GLOWS, LANDINGS, PATTERNS, PRESETS,
   SEE_THROUGH, THROWS, TRAIL_KINDS, TRIUMPHS, lookForDie, normalizeHex, numberColor, randomLook, readyLook,
   readyLookOf, tone} from "./colors.mjs";
@@ -171,9 +171,11 @@ export class MyDiceApp extends HandlebarsApplicationMixin(ApplicationV2) {
     };
     const actor = this.lookActor();
     const theme = themeOf(actor);
+    // Some systems have professions instead of classes, the switch and its status say so
+    const classText = PROFESSION_SYSTEMS.has(game.system?.id) ? "SSD.Professions" : "SSD.MyDice";
     let classStatus;
-    if ( !actor ) classStatus = t("SSD.MyDice.byClassNone");
-    else if ( !theme ) classStatus = t("SSD.MyDice.byClassUnknown", {name: actor.name});
+    if ( !actor ) classStatus = t(`${classText}.byClassNone`);
+    else if ( !theme ) classStatus = t(`${classText}.byClassUnknown`, {name: actor.name});
     else {
       const kind = (theme.by === "class") ? t(`SSD.Classes.${theme.key}`) : t(`SSD.Creatures.${theme.key}`);
       classStatus = t("SSD.MyDice.byClassFound", {name: actor.name, kind});
@@ -230,7 +232,8 @@ export class MyDiceApp extends HandlebarsApplicationMixin(ApplicationV2) {
       text: Object.fromEntries(["presetsLabel", "color", "player", "own", "locked", "d20", "style", "pattern", "second",
         "finish", "numbers", "textAuto", "textOwn", "font", "effects", "glow", "glowColor", "trail", "effectsOff", "core",
         "aura", "landing", "throw", "triumph", "fumble", "throwing", "coreHint", "random", "test", "everyone",
-        "classesLabel", "byClass", "reset", "resetHint", "colorBack", "forWho", "forMe", "size", "sizeHint"].map(key => [key, t(`SSD.MyDice.${key}`)]))
+        "reset", "resetHint", "colorBack", "forWho", "forMe", "size", "sizeHint"].map(key => [key, t(`SSD.MyDice.${key}`)])
+        .concat(["classesLabel", "byClass"].map(key => [key, t(`${classText}.${key}`)])))
     };
   }
 

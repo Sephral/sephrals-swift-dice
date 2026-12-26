@@ -426,6 +426,13 @@
       "forCharacterNone": "{name} has no look of its own yet and throws your dice. Change something here to give it one.",
       "resetActor": "Use my look again"
     },
+    "Professions": {
+      "classesLabel": "Professions",
+      "byClass": "My dice follow the profession of the character",
+      "byClassNone": "No character selected or assigned. Rolls without a profession keep your own look.",
+      "byClassUnknown": "{name}: no matching profession found, your own look is used.",
+      "tip": "Your dice can follow the profession of your character. Tick the box under “Professions”."
+    },
     "Classes": {
       "barbarian": "Barbarian",
       "bard": "Bard",

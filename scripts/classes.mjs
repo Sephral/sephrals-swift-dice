@@ -1,9 +1,13 @@
 /**
  * The class of a character, for dice that look like it: a druid throws leaves, a paladin wears a halo of wings. Read
  * from what the systems keep (D&D 5e classes, the PF2e class, class items, Savage Worlds arcane backgrounds) and
- * matched by name in English and German, so classes of other systems and homebrew are found too. Creatures without a
- * class are matched by their type (undead, dragon, fiend). Pure, works on actor data.
+ * matched by name in English and German, so classes of other systems and homebrew are found too. Systems with
+ * professions instead of classes are read by the ids of their items, not by names. Creatures without a class are
+ * matched by their type (undead, dragon, fiend). Pure, works on actor data.
  */
+
+/** Systems whose characters have a profession instead of a class: the window says so. */
+export const PROFESSION_SYSTEMS = new Set(["dsa-41"]);
 
 /**
  * Words that name each class, the more specific first ("hexenmeister" before "hexe", "magieschmied" before "magier").
@@ -33,6 +37,46 @@ export const CLASS_WORDS = [
   ["fighter", ["fighter", "kaempfer", "warrior", "krieger", "soldier", "soldat", "guardian", "waechter", "knight",
     "ritter", "commander", "kommandant", "mercenary", "soeldner"]]
 ];
+
+/**
+ * The look of each profession, by the start of its id ("krieger" is every school of warriors). A longer entry wins, and
+ * null keeps a variant without a look. Crafts, farmers, scholars and the like have none on purpose.
+ */
+export const PROFESSION_LOOKS = {
+  cleric: ["geweihter", "spaetweihe", "priester", "tempelpriester", "wanderpriester", "geheimer-priester",
+    "geheimer-wanderpriester", "gravesh-priester", "rikai-priester", "tairach-priester"],
+  wizard: ["magier", "magierin", "kophta", "mudramul", "bosparanischer-magier", "kristallomant", "scharlatan"],
+  witch: ["hexer", "tochter-satu"],
+  druid: ["druide", "geode", "schamane", "goblin-schamanin", "medizinmann", "kasknuk", "nuranshar", "skuldrun",
+    "brenoch-dun"],
+  sorcerer: ["zauberweber"],
+  alchemist: ["alchimist", "alchimistin"],
+  bard: ["barde", "legendensaenger", "gaukler-musikus"],
+  paladin: ["ordenskrieger"],
+  barbarian: ["durro-dun", "besessener"],
+  ranger: ["jaeger", "grosswildjaeger", "grenzjaeger", "wildnislaeufer", "kundschafter", "sahabiyat-fayar"],
+  rogue: ["streuner", "einbrecher", "dieb", "schmuggler", "spitzel", "strassenraeuber"],
+  fighter: ["krieger", "soeldner", "soldat", "ritter", "schwertgeselle", "gladiator", "gardist", "stadtgardist",
+    "akademiegardist", "tempelgardist", "faehnrich", "stabsfaehnrich", "kavallerie-faehnrich", "amazone", "legionaer",
+    "kaempfer", "elfenkaempfer", "elitekaempfer", "jahrmarktskaempfer", "stammeskrieger", "ferkina-krieger",
+    "achaz-stammeskrieger", "brobim-stammeskrieger", "goblin-stammeskrieger", "orkischer-stammeskrieger",
+    "waldmenschen-stammeskrieger", "novadischer-wuestenkrieger", "novadische-wuestenkriegerin", "wuestenkrieger",
+    "aranischer-sippenkrieger", "sahabiyat-assada"],
+  none: ["schmuggler-zoellner"]
+};
+
+/**
+ * The look of a tradition of magic, for spellcasters whose profession has no look or is not known: the end of the ids
+ * of the representations and of the ritual knowledge.
+ */
+export const TRADITION_LOOKS = {
+  wizard: ["mag", "kri", "srl", "kop", "mud", "gildenmagie", "kristallomantie", "scharlatanerie"],
+  witch: ["hex", "sat", "hexen"],
+  druid: ["dru", "geo", "druiden", "geoden"],
+  sorcerer: ["elf", "elfen"],
+  alchemist: ["alchimie"],
+  barbarian: ["durro-dun"]
+};
 
 /** Words that name creature types, and their look (keys of CREATURE_LOOKS). */
 export const CREATURE_WORDS = [
@@ -114,6 +158,40 @@ export function classNames(actor) {
   return names.filter(n => (typeof n === "string") && n.trim());
 }
 
+/** Which look an id belongs to: the longest start in the table decides. */
+function lookById(id, table) {
+  let found = null;
+  let length = 0;
+  for ( const [key, starts] of Object.entries(table) ) {
+    for ( const start of starts ) {
+      if ( (start.length > length) && ((id === start) || id.startsWith(`${start}-`)) ) [found, length] = [key, start.length];
+    }
+  }
+  return (found === "none") ? null : found;
+}
+
+/**
+ * The look of a character with professions: a consecration first (also a late one, next to an older profession), then
+ * the profession, then the tradition of magic. Read from the ids of the items, their names are translated and free.
+ * @param {object} actor
+ * @returns {string|null}   A key of CLASS_LOOKS
+ */
+export function professionLook(actor) {
+  const items = Array.from(actor?.items ?? []);
+  const ids = (type, start) => items.filter(i => i?.type === type).map(i => String(i.system?.sid ?? "").toLowerCase())
+    .filter(sid => sid.startsWith(start)).map(sid => sid.slice(start.length));
+  // The professions of other ages and continents carry a short mark in front
+  const professions = ids("profession", "profession-").map(id => lookById(id.replace(/^(da|myr|pv)-/, ""), PROFESSION_LOOKS));
+  if ( professions.includes("cleric") || ids("talent", "talent-liturgiekenntnis").length ) return "cleric";
+  const profession = professions.find(Boolean);
+  if ( profession ) return profession;
+  const traditions = [...ids("specialAbility", "ability-repraesentation-"), ...ids("talent", "talent-ritualkenntnis-")];
+  const tradition = traditions.map(id => lookById(id, TRADITION_LOOKS)).find(Boolean);
+  if ( tradition ) return tradition;
+  // Shamans know rituals of the spirits
+  return ids("talent", "talent-ritualfertigkeit-geister").length ? "druid" : null;
+}
+
 /**
  * The types of a creature (D&D 5e creature type, PF2e traits, Crucible taxonomy).
  * @param {object} actor
@@ -136,7 +214,7 @@ export function creatureNames(actor) {
  */
 export function themeOf(actor) {
   if ( !actor ) return null;
-  const byClass = matchWords(classNames(actor), CLASS_WORDS);
+  const byClass = matchWords(classNames(actor), CLASS_WORDS) ?? professionLook(actor);
   if ( byClass ) return {key: byClass, by: "class"};
   const byType = matchWords(creatureNames(actor), CREATURE_WORDS);
   if ( byType ) return {key: byType, by: "creature"};
