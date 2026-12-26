@@ -411,7 +411,7 @@
         "none": "Nichts"
       },
       "classesLabel": "Klassen",
-      "byClass": "Meine Würfel folgen der Klasse des Charakters, der würfelt",
+      "byClass": "Meine Würfel folgen der Klasse des Charakters",
       "byClassNone": "Kein Charakter ausgewählt oder zugewiesen. Würfe ohne Klasse behalten deinen eigenen Look.",
       "byClassUnknown": "{name}: keine Klasse gefunden, dein eigener Look gilt.",
       "byClassFound": "{name}: {kind}",
